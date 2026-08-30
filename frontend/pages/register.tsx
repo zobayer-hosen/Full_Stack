@@ -6,6 +6,7 @@ import { z } from "zod";
 import Layout from "@/components/Layout/layout";
 import Title from "@/components/Layout/title";
 import Button from "@/components/Button/Button";
+import { authService } from "@/services/authService";
 
 const registerSchema = z.object({
   name: z
@@ -72,14 +73,7 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_ENDPOINT}/auth/register`,
-        {
-          name: data.name,
-          email: data.email,
-          password: data.password,
-        }
-      );
+      await authService.register(data.name, data.email, data.password);
 
       setSuccess(
         "Registration successful. Redirecting to login..."
@@ -124,6 +118,7 @@ export default function RegisterPage() {
                   setName(e.target.value)
                 }
                 placeholder="Enter your name"
+                disabled={loading}
               />
             </div>
 
@@ -137,6 +132,7 @@ export default function RegisterPage() {
                   setEmail(e.target.value)
                 }
                 placeholder="Enter your email"
+                disabled={loading}
               />
             </div>
 
@@ -150,6 +146,7 @@ export default function RegisterPage() {
                   setPassword(e.target.value)
                 }
                 placeholder="Enter password"
+                disabled={loading}
               />
             </div>
 
@@ -163,6 +160,7 @@ export default function RegisterPage() {
                   setConfirmPassword(e.target.value)
                 }
                 placeholder="Confirm password"
+                disabled={loading}
               />
             </div>
 
@@ -185,6 +183,7 @@ export default function RegisterPage() {
                   : "Register"
               }
               type="submit"
+              disabled={loading}
             />
 
           </form>

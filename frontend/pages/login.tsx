@@ -1,11 +1,12 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/router";
-import axios from "axios";
 import { z } from "zod";
+import axios from "axios";
 
 import Layout from "@/components/Layout/layout";
 import Title from "@/components/Layout/title";
 import Button from "@/components/Button/Button";
+import { authService } from "@/services/authService";
 
 const loginSchema = z.object({
   email: z
@@ -52,21 +53,18 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_ENDPOINT}/auth/login`,
-        data
-      );
+      const response = await authService.login(data.email, data.password);
 
-      console.log("Login Response:", response.data);
+      console.log("Login Response:", response);
 
-      const userId = response.data.user?.id || response.data.id;
-
-      if (!userId) {
-        setError("User ID was not returned by backend.");
+      const token = response.accessToken;
+      if (!token) {
+        setError("Access token was not returned by backend.");
         return;
       }
 
-      router.push(`/dashboard/${userId}`);
+      localStorage.setItem("token", token);
+      router.push("/dashboard");
 
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
@@ -103,6 +101,7 @@ export default function LoginPage() {
                   setEmail(e.target.value)
                 }
                 placeholder="Enter your email"
+                disabled={loading}
               />
             </div>
 
@@ -116,6 +115,7 @@ export default function LoginPage() {
                   setPassword(e.target.value)
                 }
                 placeholder="Enter your password"
+                disabled={loading}
               />
             </div>
 
@@ -128,6 +128,7 @@ export default function LoginPage() {
             <Button
               text={loading ? "Logging in..." : "Login"}
               type="submit"
+              disabled={loading}
             />
 
           </form>
